@@ -74,10 +74,12 @@ Nobody has shipped a simple, open-source, agent-agnostic approval gate:
 
 Secret-gate is the only working open-source tool that does per-action human approval for AI agent secret access today.
 
-## Generalization Path
+## Generalization Path (Completed)
 
-1. Pluggable secret backends (not just 1Password)
-2. Pluggable notification channels (not just Telegram)
-3. Agent-agnostic interception (not just Claude Code hooks — wrapper binaries on PATH)
-4. Harden against bypass (replace regex with OS-level interception)
-5. Audit trail (append-only log of all approvals/denials)
+All items shipped in v0.2.0:
+
+1. Pluggable secret backends — 1Password + env vars, extensible
+2. Pluggable notification channels — Telegram + console, extensible
+3. Agent-agnostic interception — PATH wrapper binaries for op/sudo
+4. Hardened against bypass — OS-level interception replaces regex hooks
+5. Audit trail — append-only JSONL log at ~/.secret-gate/audit.jsonl
