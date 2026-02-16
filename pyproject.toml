@@ -1,0 +1,6 @@
+[project]
+name = "secret-gate"
+version = "0.1.0"
+description = "1Password secrets with Telegram approval gate"
+requires-python = ">=3.11"
+dependencies = ["requests"]
