@@ -2,34 +2,42 @@
 
 ## Prerequisites
 
-- `op` CLI installed (`brew install 1password-cli` on mac, or apt/binary on Linux)
-- 1Password service account with read access to "AI Secrets" vault
-- Telegram bot created via @BotFather
+- `op` CLI installed ([install guide](https://developer.1password.com/docs/cli/get-started))
+- 1Password service account with read access to your secrets vault
+- Telegram bot created via [@BotFather](https://t.me/BotFather)
 
-## Remote Machine Setup
+## Setup
 
-1. Export your 1Password service account token (add to `.bashrc` or similar):
-   ```bash
-   export OP_SERVICE_ACCOUNT_TOKEN="<your-token>"
-   ```
-
-2. Clone and run setup:
+1. Run the interactive setup:
    ```bash
    cd ~/repos/secret-gate
    uv run secret_gate.py setup
    ```
    Enter your bot token and chat ID when prompted. Confirm the test message arrives on Telegram.
 
-3. Test the full flow:
+2. Save your 1Password service account token to `~/.secrets.env`:
    ```bash
-   uv run secret_gate.py read "op://AI Secrets/test-item/password"
+   echo 'OP_SERVICE_ACCOUNT_TOKEN=<your-token>' > ~/.secrets.env
+   chmod 600 ~/.secrets.env
    ```
-   Reply YES on Telegram, confirm the secret prints to stdout.
+
+   **Important:** Do NOT add `source ~/.secrets.env` to `.zshrc` or `.bashrc`. Secret Gate loads this file internally so the token is never exposed to Claude Code's shell environment.
+
+3. (Optional) For sudo gating, store your sudo password in 1Password and add the reference to `.env`:
+   ```
+   SUDO_PASSWORD_REF=op://vault/sudo-password/password
+   ```
 
 ## Usage
 
+Read a secret:
 ```bash
-uv run secret_gate.py read "op://AI Secrets/item-name/field"
+uv run secret_gate.py read "op://vault/item-name/field"
 ```
 
-Claude Code calls this, you get a Telegram ping, reply YES or NO.
+Run a sudo command:
+```bash
+uv run secret_gate.py sudo <command> [args...]
+```
+
+Both send a Telegram approval request. Reply YES or NO on your phone. Timeout is 2 minutes.
