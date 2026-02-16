@@ -1,0 +1,12 @@
+{
+  "name": "secret-gate",
+  "version": "0.1.0",
+  "description": "Telegram-approved access to 1Password secrets and sudo commands for Claude Code",
+  "author": {
+    "name": "Christopher Keesey",
+    "url": "https://github.com/c2keesey"
+  },
+  "repository": "https://github.com/c2keesey/secret-gate",
+  "license": "MIT",
+  "keywords": ["security", "1password", "telegram", "sudo", "approval"]
+}
