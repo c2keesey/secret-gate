@@ -99,6 +99,7 @@ Settings in `.env`:
 - `secret_gate.py read <reference>` — Approve + read a secret
 - `secret_gate.py sudo <command> [args]` — Approve + run sudo
 - `secret_gate.py gate <command> [args]` — Approve + run any command
+- `secret_gate.py gate --stdin` — Approve + run command from stdin (for safety-net bypass)
 - `secret_gate.py audit [count]` — View audit log (default: last 20)
 - `secret_gate.py setup` — Interactive setup
 
@@ -111,6 +112,16 @@ Settings in `.env`:
 - Every request logged with timestamp, action, result, and process info
 - Approval requests timeout after 2 minutes
 - Only messages from the configured chat ID are accepted
+
+## Safety-Net Integration
+
+Secret Gate integrates with [safety-net](https://github.com/anthropics/claude-code-safety-net) to provide an approval bypass for blocked destructive commands. When safety-net blocks a command like `git reset --hard`, secret-gate can route it through human approval:
+
+```bash
+echo 'git reset --hard' | cd /path/to/secret-gate && uv run secret_gate.py gate --stdin
+```
+
+Safety-net skips scanning display commands (`echo`), so the blocked command passes through to secret-gate where it requires explicit Telegram approval before executing. Every bypass is logged to the audit trail.
 
 ## Claude Code Plugin
 

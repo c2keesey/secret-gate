@@ -280,6 +280,31 @@ def cmd_gate(args):
     sys.exit(result.returncode)
 
 
+def cmd_gate_stdin():
+    """Read a command from stdin, approve via channel, then execute with shell=True."""
+    cmd_str = sys.stdin.read().strip()
+    if not cmd_str:
+        print("Error: no command provided on stdin", file=sys.stderr)
+        sys.exit(1)
+
+    config = get_config()
+    channel = get_channel(config)
+
+    msg = f"Secret Gate: Agent wants to run:\n`{cmd_str}`\nReply YES to approve."
+
+    approved = channel.request_approval(msg)
+    audit("gate-stdin", cmd_str, "approved" if approved else "denied")
+
+    if not approved:
+        print(f"Access denied for: {cmd_str}", file=sys.stderr)
+        sys.exit(1)
+
+    env = os.environ.copy()
+    env["SECRET_GATE_APPROVED"] = "1"
+    result = subprocess.run(cmd_str, shell=True, env=env)
+    sys.exit(result.returncode)
+
+
 def cmd_audit(args):
     """View the audit log."""
     if not AUDIT_LOG.exists():
@@ -344,7 +369,8 @@ def cmd_setup():
 def main():
     if len(sys.argv) < 2:
         print(
-            "Usage: secret_gate.py <read|sudo|gate|audit|setup> [args]", file=sys.stderr
+            "Usage: secret_gate.py <read|sudo|gate [--stdin]|audit|setup> [args]",
+            file=sys.stderr,
         )
         sys.exit(1)
 
@@ -363,10 +389,13 @@ def main():
             sys.exit(1)
         cmd_sudo(sys.argv[2:])
     elif command == "gate":
-        if len(sys.argv) < 3:
+        if "--stdin" in sys.argv[2:]:
+            cmd_gate_stdin()
+        elif len(sys.argv) < 3:
             print("Usage: secret_gate.py gate <command> [args...]", file=sys.stderr)
             sys.exit(1)
-        cmd_gate(sys.argv[2:])
+        else:
+            cmd_gate(sys.argv[2:])
     elif command == "audit":
         cmd_audit(sys.argv[2:])
     else:
