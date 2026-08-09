@@ -1,4 +1,7 @@
 {
-  "database": "beads.db",
-  "jsonl_export": "issues.jsonl"
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "secret_gate",
+  "project_id": "20f3bfd3-424f-41e6-b3a2-5aef542deacd"
 }
